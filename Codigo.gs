@@ -39,7 +39,30 @@ function datos(l) {
   });
   var compra = (Tasks.Tasks.list(l, { showCompleted: false, maxResults: 100 }).items || [])
     .map(function (x) { return [x.id, x.title]; });
-  return { ok: true, cal: semana, citas: citas, compra: compra };
+  return { ok: true, cal: semana, citas: citas, compra: compra, clima: clima() };
+}
+
+function clima() {
+  try {
+    var cache = CacheService.getScriptCache();
+    var guardado = cache.get('orihuela');
+    if (guardado) return JSON.parse(guardado);
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=38.085&longitude=-0.944'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+      + '&timezone=Europe%2FMadrid&forecast_days=3';
+    var d = JSON.parse(UrlFetchApp.fetch(url).getContentText()).daily;
+    var dias = d.time.map(function (x, i) {
+      var c = d.weather_code[i];
+      var icono = c === 0 ? '☀️' : c < 4 ? '⛅' : c < 50 ? '🌫️' : c < 95 ? '🌧️' : '⛈️';
+      return [icono, Math.round(d.temperature_2m_min[i]), Math.round(d.temperature_2m_max[i]),
+        d.precipitation_probability_max[i]];
+    });
+    cache.put('orihuela', JSON.stringify(dias), 3600);
+    return dias;
+  } catch (err) {
+    Logger.log('Tiempo: ' + err.message);
+    return null;
+  }
 }
 
 function lista() {
