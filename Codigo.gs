@@ -1,4 +1,4 @@
-var CLAVE = 'CAMBIA-ESTA-CLAVE';  // inventa una clave larga, sin espacios
+var CLAVE = '11';  // inventa una clave larga, sin espacios
 var CALENDARIO = 'Familia';
 var LISTA = 'Compra';
 
